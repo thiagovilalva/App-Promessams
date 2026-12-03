@@ -38,6 +38,7 @@ const MAPPING: Record<string, MaterialIconName> = {
   "auto-stories": "auto-stories",
   "groups": "groups",
   "building.2.crop.circle": "church",
+  "shirt": "checkroom",
   "spa": "spa",
   "paperplane.fill": "send",
   "chevron.left.forwardslash.chevron.right": "code",
