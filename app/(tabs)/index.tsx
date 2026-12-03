@@ -30,7 +30,8 @@ export default function HomeScreen() {
         <View style={[styles.hero, { backgroundColor: "#167C55" }]}> 
           <View style={styles.heroGlow} />
           <Pressable onPress={() => router.push("/camiseta-95-anos")} style={({ pressed }) => [styles.heroShirtButton, pressed && styles.pressed]} accessibilityRole="button" accessibilityLabel="Abrir pedido da camiseta dos 95 anos da Promessa">
-            <Image source={require("@/assets/images/camiseta-95-anos-icone-pedido.jpg")} style={styles.heroShirtImage} contentFit="contain" cachePolicy="memory-disk" accessibilityLabel="Camiseta branca comemorativa dos 95 anos" />
+            <Image source={require("@/assets/images/camiseta-95-anos-icone-pedido.png")} style={styles.heroShirtImage} contentFit="contain" cachePolicy="memory-disk" accessibilityLabel="Camiseta branca comemorativa dos 95 anos" />
+            <Text style={styles.heroShirtCaption}>Pedidos!</Text>
           </Pressable>
           <Text style={styles.heroEyebrow}>MULTIPLICANDO VIDAS</Text>
           <Text style={styles.heroTitle}>Uma fé que cria raízes e dá fruto.</Text>
@@ -103,8 +104,9 @@ const styles = StyleSheet.create({
   heroEyebrow: { color: "#D7F4E6", fontSize: 11, fontWeight: "800", letterSpacing: 1.2, marginBottom: 10 },
   heroTitle: { color: "#FFFFFF", fontSize: 30, lineHeight: 35, fontWeight: "800", maxWidth: 310, letterSpacing: -0.7 },
   heroText: { color: "#E8FAF2", fontSize: 14, lineHeight: 21, marginTop: 12, maxWidth: 315 },
-  heroShirtButton: { position: "absolute", right: 16, top: 16, width: 64, height: 70, borderRadius: 16, backgroundColor: "#DCEFE6", borderWidth: 1, borderColor: "#B9DECB", alignItems: "center", justifyContent: "center", overflow: "hidden" },
-  heroShirtImage: { width: 58, height: 68 },
+  heroShirtButton: { position: "absolute", right: 16, top: 14, width: 72, height: 92, borderRadius: 16, backgroundColor: "#FFFFFF22", borderWidth: 1, borderColor: "#FFFFFF55", alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  heroShirtImage: { width: 66, height: 70 },
+  heroShirtCaption: { color: "#FFFFFF", fontSize: 11, lineHeight: 14, fontWeight: "900", marginTop: 1 },
   heroButton: { backgroundColor: "#FFFFFF", borderRadius: 14, paddingVertical: 13, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 22, maxWidth: 210 },
   heroButtonText: { fontWeight: "800", fontSize: 13 },
   sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 12 },
