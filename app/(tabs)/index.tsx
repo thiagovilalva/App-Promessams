@@ -30,11 +30,13 @@ export default function HomeScreen() {
         <View style={[styles.hero, { backgroundColor: "#167C55" }]}> 
           <View style={styles.heroGlow} />
           <Text style={styles.heroEyebrow}>MULTIPLICANDO VIDAS</Text>
-          <Text style={styles.heroTitle}>Uma fé que cria raízes e dá fruto.</Text>
-          <Pressable onPress={() => router.push("/camiseta-95-anos")} style={({ pressed }) => [styles.heroShirtButton, pressed && styles.pressed]} accessibilityRole="button" accessibilityLabel="Abrir pedido da camiseta dos 95 anos da Promessa">
-            <Image source={require("@/assets/images/camiseta-95-anos-icone-pedido.png")} style={styles.heroShirtImage} contentFit="contain" cachePolicy="memory-disk" accessibilityLabel="Camiseta branca comemorativa dos 95 anos" />
-            <Text style={styles.heroShirtCaption}>Pedidos!</Text>
-          </Pressable>
+          <View style={styles.heroMainRow}>
+            <Text style={styles.heroTitle}>Uma fé que cria raízes e dá fruto.</Text>
+            <Pressable onPress={() => router.push("/camiseta-95-anos")} style={({ pressed }) => [styles.heroShirtButton, pressed && styles.pressed]} accessibilityRole="button" accessibilityLabel="Abrir pedido da camiseta dos 95 anos da Promessa">
+              <Image source={require("@/assets/images/camiseta-95-anos-icone-pedido.png")} style={styles.heroShirtImage} contentFit="contain" cachePolicy="memory-disk" accessibilityLabel="Camiseta branca comemorativa dos 95 anos" />
+              <Text style={styles.heroShirtCaption}>Pedidos!</Text>
+            </Pressable>
+          </View>
           <Text style={styles.heroText}>Aprenda, reflita e encontre próximos passos para viver a missão de Jesus na igreja local.</Text>
         </View>
 
@@ -102,9 +104,10 @@ const styles = StyleSheet.create({
   hero: { padding: 20, borderRadius: 28, overflow: "hidden", marginBottom: 20 },
   heroGlow: { position: "absolute", width: 180, height: 180, borderRadius: 100, right: -65, top: -70, backgroundColor: "#FFFFFF20" },
   heroEyebrow: { color: "#D7F4E6", fontSize: 11, fontWeight: "800", letterSpacing: 1.2, marginBottom: 10 },
-  heroTitle: { color: "#FFFFFF", fontSize: 30, lineHeight: 35, fontWeight: "800", maxWidth: 310, letterSpacing: -0.7 },
+  heroMainRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  heroTitle: { flex: 1, color: "#FFFFFF", fontSize: 30, lineHeight: 35, fontWeight: "800", letterSpacing: -0.7 },
   heroText: { color: "#E8FAF2", fontSize: 14, lineHeight: 21, marginTop: 12, maxWidth: 315 },
-  heroShirtButton: { alignSelf: "center", width: 84, height: 104, borderRadius: 16, backgroundColor: "#FFFFFF22", borderWidth: 1, borderColor: "#FFFFFF55", alignItems: "center", justifyContent: "center", overflow: "hidden", marginTop: 12, marginBottom: 4 },
+  heroShirtButton: { flexShrink: 0, width: 84, height: 104, borderRadius: 16, backgroundColor: "#FFFFFF22", borderWidth: 1, borderColor: "#FFFFFF55", alignItems: "center", justifyContent: "center", overflow: "hidden" },
   heroShirtImage: { width: 76, height: 78 },
   heroShirtCaption: { color: "#FFFFFF", fontSize: 11, lineHeight: 14, fontWeight: "900", marginTop: 1 },
   heroButton: { backgroundColor: "#FFFFFF", borderRadius: 14, paddingVertical: 13, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 22, maxWidth: 210 },
