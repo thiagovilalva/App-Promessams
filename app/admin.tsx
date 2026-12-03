@@ -39,6 +39,7 @@ export default function AdminScreen() {
   const [publicationRequested, setPublicationRequested] = useState(false);
   const materialsQuery = trpc.materials.adminList.useQuery(undefined, { enabled: isAuthenticated, retry: false });
   const reportsQuery = trpc.reports.list.useQuery(undefined, { enabled: isAuthenticated, retry: false });
+  const shirtOrdersQuery = trpc.shirtOrders.adminList.useQuery(undefined, { enabled: isAuthenticated, retry: false });
   const createMutation = trpc.materials.create.useMutation({
     onSuccess: () => {
       setTitle(""); setSummary(""); setContent(""); setSource(""); setCategory("outros"); setVersion("1"); setAttachment(null);
@@ -81,9 +82,26 @@ export default function AdminScreen() {
       Alert.alert("Disponível no site", "Abra a Área da equipe pelo navegador para baixar a planilha dos pedidos.");
       return;
     }
-    const orders = JSON.parse(window.localStorage.getItem("promessams-shirt-orders") || "[]") as Array<{ orderId: string; createdAt: string; name: string; church: string; total: number; lines: Array<{ color: string; size: { group: string; size: string; height: number; width: number }; quantity: number }> }>;
+    if (shirtOrdersQuery.isLoading) {
+      window.alert("Aguarde o carregamento dos pedidos e tente novamente.");
+      return;
+    }
+    if (shirtOrdersQuery.error) {
+      window.alert("Não foi possível consultar os pedidos persistentes. Verifique se a conta possui acesso administrativo.");
+      return;
+    }
+    const serverOrders = (shirtOrdersQuery.data ?? []).flatMap((order) => {
+      try {
+        const parsedLines = JSON.parse(order.lines) as Array<{ color: string; group: string; size: string; height: string; width: string; quantity: number }>;
+        return [{ orderId: order.orderId, createdAt: String(order.createdAt), name: order.buyerName, church: order.church, total: order.totalCents / 100, lines: parsedLines.map((line) => ({ ...line, size: { group: line.group, size: line.size, height: Number(line.height), width: Number(line.width) } })) }];
+      } catch {
+        return [];
+      }
+    });
+    const localOrders = JSON.parse(window.localStorage.getItem("promessams-shirt-orders") || "[]") as Array<{ orderId: string; createdAt: string; name: string; church: string; total: number; lines: Array<{ color: string; size: { group: string; size: string; height: number; width: number }; quantity: number }> }>;
+    const orders = serverOrders.length > 0 ? serverOrders : localOrders;
     if (orders.length === 0) {
-      window.alert("Ainda não há pedidos salvos neste navegador.");
+      window.alert("Ainda não há pedidos registrados.");
       return;
     }
     const rows = [["Pedido", "Data", "Comprador", "Igreja", "Cor", "Grupo", "Tamanho", "Altura cm", "Largura cm", "Quantidade", "Valor total"]];

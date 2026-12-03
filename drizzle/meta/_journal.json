@@ -36,6 +36,13 @@
       "when": 1795014695548,
       "tag": "0004_absurd_doomsday",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1796318468963,
+      "tag": "0005_solid_hulk",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SHIRT_ORDER_DEADLINE, SHIRT_PRICE, SHIRT_SIZE_OPTIONS, pixPayload } from "../lib/shirt-order";
+import { SHIRT_ORDER_DEADLINE, SHIRT_PRICE, SHIRT_SIZE_OPTIONS, buildShirtOrderLine, pixPayload } from "../lib/shirt-order";
 
 describe("shirt order rules", () => {
   it("keeps the published unit price and deadline", () => {
@@ -12,6 +12,12 @@ describe("shirt order rules", () => {
     expect(SHIRT_SIZE_OPTIONS.find((item) => item.group === "Infantil" && item.size === "2")).toMatchObject({ height: 46, width: 34 });
     expect(SHIRT_SIZE_OPTIONS.find((item) => item.group === "Baby look" && item.size === "XGG")).toMatchObject({ height: 68, width: 48 });
     expect(SHIRT_SIZE_OPTIONS.find((item) => item.group === "Camiseta" && item.size === "G3")).toMatchObject({ height: 88, width: 70 });
+  });
+
+  it("prepares a complete line for administrative persistence", () => {
+    const size = SHIRT_SIZE_OPTIONS.find((item) => item.group === "Camiseta" && item.size === "G2");
+    expect(size).toBeDefined();
+    expect(buildShirtOrderLine({ color: "Branco", size: size!, quantity: 3 })).toEqual({ color: "Branco", group: "Camiseta", size: "G2", height: "86", width: "68", quantity: 3 });
   });
 
   it("generates a PIX payload with amount, key and valid CRC", () => {

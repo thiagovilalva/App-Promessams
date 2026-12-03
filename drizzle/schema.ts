@@ -65,3 +65,19 @@ export const siteAnalyticsEvents = mysqlTable("site_analytics_events", {
 
 export type SiteAnalyticsEvent = typeof siteAnalyticsEvents.$inferSelect;
 export type InsertSiteAnalyticsEvent = typeof siteAnalyticsEvents.$inferInsert;
+
+export const shirtOrders = mysqlTable("shirt_orders", {
+  id: int("id").autoincrement().primaryKey(),
+  orderId: varchar("orderId", { length: 40 }).notNull().unique(),
+  buyerName: varchar("buyerName", { length: 255 }).notNull(),
+  church: varchar("church", { length: 255 }).notNull(),
+  lines: text("lines").notNull(),
+  totalCents: int("totalCents").notNull(),
+  pixCode: text("pixCode").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => ({
+  createdAtIdx: index("shirt_orders_created_at_idx").on(table.createdAt),
+}));
+
+export type ShirtOrder = typeof shirtOrders.$inferSelect;
+export type InsertShirtOrder = typeof shirtOrders.$inferInsert;

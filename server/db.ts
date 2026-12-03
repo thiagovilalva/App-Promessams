@@ -1,6 +1,6 @@
 import { and, avg, count, countDistinct, desc, eq, gte, lt, lte, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { Conversation, InsertConversation, InsertMaterial, InsertSiteAnalyticsEvent, InsertUser, conversations, materials, siteAnalyticsEvents, users } from "../drizzle/schema";
+import { Conversation, InsertConversation, InsertMaterial, InsertShirtOrder, InsertSiteAnalyticsEvent, InsertUser, conversations, materials, shirtOrders, siteAnalyticsEvents, users } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 import { DOCTRINAL_STUDIES } from "../shared/doctrinal-knowledge";
 
@@ -50,6 +50,19 @@ export async function getUserByOpenId(openId: string) {
   if (!db) return undefined;
   const result = await db.select().from(users).where(eq(users.openId, openId)).limit(1);
   return result.length > 0 ? result[0] : undefined;
+}
+
+export async function createShirtOrder(input: Omit<InsertShirtOrder, "id" | "createdAt">) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.insert(shirtOrders).values(input);
+  return { created: true } as const;
+}
+
+export async function getShirtOrders() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(shirtOrders).orderBy(desc(shirtOrders.createdAt));
 }
 
 export async function getPublishedMaterials() {

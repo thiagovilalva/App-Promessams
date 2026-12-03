@@ -5,6 +5,11 @@ export const SHIRT_WHATSAPP = "556799132610";
 export type ShirtColor = "Azul" | "Branco";
 export type ShirtSizeGroup = "Infantil" | "Baby look" | "Camiseta";
 export type ShirtSizeOption = { group: ShirtSizeGroup; size: string; height: number; width: number };
+export type ShirtOrderLineInput = { color: ShirtColor; group: ShirtSizeGroup; size: string; height: string; width: string; quantity: number };
+
+export function buildShirtOrderLine(line: { color: ShirtColor; size: ShirtSizeOption; quantity: number }): ShirtOrderLineInput {
+  return { color: line.color, group: line.size.group, size: line.size.size, height: String(line.size.height), width: String(line.size.width), quantity: line.quantity };
+}
 
 export const SHIRT_SIZE_OPTIONS: ShirtSizeOption[] = [
   ...[["2", 46, 34], ["3", 50, 36], ["4", 54, 38], ["6", 55, 40], ["8", 56, 42], ["10", 58, 44], ["12", 62, 46], ["14", 64, 48]].map(([size, height, width]) => ({ group: "Infantil" as const, size: String(size), height: Number(height), width: Number(width) })),

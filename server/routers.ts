@@ -7,7 +7,7 @@ import { buildDoctrinalContext, buildDoctrinalFallback, DOCTRINAL_STUDIES } from
 import { classifyChatComplexity, fallbackAnswer, needsOnlineResearch } from "../shared/chat-fallback";
 import { ADMIN_LEVELS, ADMIN_SOURCE_NOTE, buildAdminContext, type AdminLevel } from "../shared/admin-knowledge";
 import { COOKIE_NAME } from "../shared/const";
-import { createMaterial, deleteAllUserConversations, deleteUserConversation, getAllMaterials, getAnalyticsReport, getConversationReport, getPublishedMaterials, getUserConversations, publishMaterial, recordAnalyticsEvent, saveConversation } from "./db";
+import { createMaterial, createShirtOrder, deleteAllUserConversations, deleteUserConversation, getAllMaterials, getAnalyticsReport, getConversationReport, getPublishedMaterials, getShirtOrders, getUserConversations, publishMaterial, recordAnalyticsEvent, saveConversation } from "./db";
 import { storagePut } from "./storage";
 import { invokeLLM } from "./_core/llm";
 import { ENV } from "./_core/env";
@@ -97,6 +97,17 @@ export const appRouter = router({
     list: protectedProcedure.query(({ ctx }) => getUserConversations(ctx.user.id)),
     delete: protectedProcedure.input(z.object({ conversationId: z.number().int().positive() })).mutation(({ ctx, input }) => deleteUserConversation(ctx.user.id, input.conversationId)),
     deleteAll: protectedProcedure.mutation(({ ctx }) => deleteAllUserConversations(ctx.user.id)),
+  }),
+  shirtOrders: router({
+    create: publicProcedure.input(z.object({
+      orderId: z.string().min(8).max(40),
+      buyerName: z.string().min(2).max(255),
+      church: z.string().min(2).max(255),
+      lines: z.array(z.object({ color: z.string().min(1).max(30), group: z.string().min(1).max(40), size: z.string().min(1).max(80), height: z.string().max(30), width: z.string().max(30), quantity: z.number().int().positive().max(999) })).min(1).max(100),
+      totalCents: z.number().int().positive().max(10_000_000),
+      pixCode: z.string().min(20).max(2000),
+    })).mutation(({ input }) => createShirtOrder({ ...input, lines: JSON.stringify(input.lines) })),
+    adminList: adminProcedure.query(() => getShirtOrders()),
   }),
   reports: router({
     list: adminProcedure.input(z.object({ period: z.enum(["all", "7", "30", "90", "custom"]).default("all"), from: z.string().optional(), to: z.string().optional() }).optional()).query(({ input }) => {
