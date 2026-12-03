@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SHIRT_ORDER_DEADLINE, SHIRT_PRICE, SHIRT_SIZE_OPTIONS, buildShirtOrderLine, pixPayload } from "../lib/shirt-order";
+import { SHIRT_ORDER_DEADLINE, SHIRT_PRICE, SHIRT_SIZE_OPTIONS, buildShirtOrderLine, buildShirtReceiptMessage, pixPayload } from "../lib/shirt-order";
 
 describe("shirt order rules", () => {
   it("keeps the published unit price and deadline", () => {
@@ -25,5 +25,9 @@ describe("shirt order rules", () => {
     expect(payload).toContain("15760349000107");
     expect(payload).toContain("96.00");
     expect(payload).toMatch(/6304[A-F0-9]{4}$/);
+  });
+
+  it("uses the requested receipt message", () => {
+    expect(buildShirtReceiptMessage("95TEST", "Ana", "Igreja Central", 32)).toContain("Olá, estou te enviado o comprovante do pedido da camiseta dos 95 anos.");
   });
 });

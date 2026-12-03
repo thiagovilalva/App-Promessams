@@ -34,3 +34,7 @@ export function pixPayload(amount: number, orderId: string) {
   const body = field("00", "01") + field("26", merchantAccount) + field("52", "0000") + field("53", "986") + field("54", amount.toFixed(2)) + field("58", "BR") + field("59", merchant) + field("60", "CAMPO GRANDE") + field("62", additional);
   return `${body}6304${crc16(`${body}6304`)}`;
 }
+
+export function buildShirtReceiptMessage(orderId: string, name: string, church: string, total: number) {
+  return [`Olá, estou te enviado o comprovante do pedido da camiseta dos 95 anos.`, `Pedido: ${orderId}`, `Nome: ${name}`, `Igreja: ${church}`, `Total: R$ ${total.toFixed(2).replace(".", ",")}`].join("\n");
+}
