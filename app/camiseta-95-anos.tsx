@@ -102,7 +102,7 @@ export default function CommemorativeShirtScreen() {
             <Text style={[styles.formTitle, { color: colors.foreground }]}>Dados do comprador</Text>
             <Text style={[styles.label, { color: colors.foreground }]}>Nome do comprador *</Text>
             <TextInput value={name} onChangeText={setName} placeholder="Digite o nome completo" placeholderTextColor={colors.muted} style={[styles.input, { color: colors.foreground, borderColor: colors.border, backgroundColor: colors.background }]} />
-            <Text style={[styles.label, { color: colors.foreground }]}>Igreja a que pertence *</Text>
+            <Text style={[styles.label, { color: colors.foreground }]}>Qual IAP do MS pertence? *</Text>
             <TextInput value={church} onChangeText={setChurch} placeholder="Informe a igreja" placeholderTextColor={colors.muted} style={[styles.input, { color: colors.foreground, borderColor: colors.border, backgroundColor: colors.background }]} />
 
             <Text style={[styles.formTitle, styles.itemTitle, { color: colors.foreground }]}>Adicionar item ao pedido</Text>
