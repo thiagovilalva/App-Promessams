@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SHIRT_ORDER_DEADLINE, SHIRT_PRICE, SHIRT_SIZE_OPTIONS, buildShirtOrderLine, buildShirtReceiptMessage, pixPayload } from "../lib/shirt-order";
+import { SHIRT_ORDER_DEADLINE, SHIRT_PRICE, SHIRT_SIZE_OPTIONS, buildShirtOrderLine, buildShirtReceiptMessage, isValidBrazilPhone, normalizeBrazilPhone, pixPayload } from "../lib/shirt-order";
 
 describe("shirt order rules", () => {
   it("keeps the published unit price and deadline", () => {
@@ -28,6 +28,15 @@ describe("shirt order rules", () => {
   });
 
   it("uses the requested receipt message", () => {
-    expect(buildShirtReceiptMessage("95TEST", "Ana", "Igreja Central", 32)).toContain("Olá, estou te enviado o comprovante do pedido da camiseta dos 95 anos.");
+    const message = buildShirtReceiptMessage("95TEST", "Ana", "67999998888", "Igreja Central", 32);
+    expect(message).toContain("Olá, estou te enviado o comprovante do pedido da camiseta dos 95 anos.");
+    expect(message).toContain("Telefone: 67999998888");
+  });
+
+  it("normalizes and requires a complete Brazilian phone with DDD", () => {
+    expect(normalizeBrazilPhone("(67) 99999-8888")).toBe("67999998888");
+    expect(isValidBrazilPhone("67999998888")).toBe(true);
+    expect(isValidBrazilPhone("6799998888")).toBe(true);
+    expect(isValidBrazilPhone("99999-8888")).toBe(false);
   });
 });

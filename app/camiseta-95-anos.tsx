@@ -8,7 +8,7 @@ import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useColors } from "@/hooks/use-colors";
 import { trpc } from "@/lib/trpc";
 
-import { SHIRT_ORDER_DEADLINE as DEADLINE_LABEL, SHIRT_PRICE as PRICE, SHIRT_SIZE_OPTIONS as SIZE_OPTIONS, SHIRT_WHATSAPP as WHATSAPP, buildShirtOrderLine, buildShirtReceiptMessage, type ShirtColor as Color, type ShirtSizeGroup as SizeGroup, type ShirtSizeOption as SizeOption, pixPayload } from "@/lib/shirt-order";
+import { SHIRT_ORDER_DEADLINE as DEADLINE_LABEL, SHIRT_PRICE as PRICE, SHIRT_SIZE_OPTIONS as SIZE_OPTIONS, SHIRT_WHATSAPP as WHATSAPP, buildShirtOrderLine, buildShirtReceiptMessage, isValidBrazilPhone, normalizeBrazilPhone, type ShirtColor as Color, type ShirtSizeGroup as SizeGroup, type ShirtSizeOption as SizeOption, pixPayload } from "@/lib/shirt-order";
 
 type OrderLine = { id: string; color: Color; size: SizeOption; quantity: number };
 
@@ -21,6 +21,7 @@ export default function CommemorativeShirtScreen() {
   const colors = useColors();
   const router = useRouter();
   const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
   const [church, setChurch] = useState("");
   const [color, setColor] = useState<Color>("Azul");
   const [selectedSizeId, setSelectedSizeId] = useState("");
@@ -51,15 +52,18 @@ export default function CommemorativeShirtScreen() {
 
   async function finalizeOrder() {
     if (deadlinePassed) return showMessage("Pedidos encerrados", `O prazo para pedidos terminou em ${DEADLINE_LABEL}.`);
-    if (!name.trim() || !church.trim()) return showMessage("Complete seus dados", "Informe o nome do comprador e a igreja.");
+    if (!name.trim() || !phone.trim() || !church.trim()) return showMessage("Complete seus dados", "Informe o nome do comprador, o telefone com DDD e a IAP.");
+    const normalizedPhone = normalizeBrazilPhone(phone);
+    if (!isValidBrazilPhone(normalizedPhone)) return showMessage("Telefone incompleto", "Informe o número completo com DDD, com 10 ou 11 dígitos.");
     if (lines.length === 0) return showMessage("Adicione camisetas", "Escolha cor, tamanho e quantidade antes de finalizar.");
     const orderId = `95${Date.now().toString(36).toUpperCase()}`;
     const code = pixPayload(total, orderId);
-    const order = { orderId, createdAt: new Date().toISOString(), name: name.trim(), church: church.trim(), lines, total, pix: code };
+    const order = { orderId, createdAt: new Date().toISOString(), name: name.trim(), phone: normalizedPhone, church: church.trim(), lines, total, pix: code };
     try {
       await createOrderMutation.mutateAsync({
         orderId,
         buyerName: name.trim(),
+        phone: normalizedPhone,
         church: church.trim(),
         lines: lines.map(buildShirtOrderLine),
         totalCents: Math.round(total * 100),
@@ -78,7 +82,7 @@ export default function CommemorativeShirtScreen() {
 
   async function sendReceipt() {
     if (!pix) return;
-    const message = buildShirtReceiptMessage(pix.orderId, name.trim(), church.trim(), total);
+    const message = buildShirtReceiptMessage(pix.orderId, name.trim(), normalizeBrazilPhone(phone), church.trim(), total);
     await Linking.openURL(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`);
   }
 
@@ -102,6 +106,8 @@ export default function CommemorativeShirtScreen() {
             <Text style={[styles.formTitle, { color: colors.foreground }]}>Dados do comprador</Text>
             <Text style={[styles.label, { color: colors.foreground }]}>Nome do comprador *</Text>
             <TextInput value={name} onChangeText={setName} placeholder="Digite o nome completo" placeholderTextColor={colors.muted} style={[styles.input, { color: colors.foreground, borderColor: colors.border, backgroundColor: colors.background }]} />
+            <Text style={[styles.label, { color: colors.foreground }]}>Telefone com DDD *</Text>
+            <TextInput value={phone} onChangeText={(value) => setPhone(normalizeBrazilPhone(value))} placeholder="(67) 99999-9999" placeholderTextColor={colors.muted} keyboardType="phone-pad" maxLength={11} style={[styles.input, { color: colors.foreground, borderColor: colors.border, backgroundColor: colors.background }]} />
             <Text style={[styles.label, { color: colors.foreground }]}>Qual IAP do MS pertence? *</Text>
             <TextInput value={church} onChangeText={setChurch} placeholder="Informe a igreja" placeholderTextColor={colors.muted} style={[styles.input, { color: colors.foreground, borderColor: colors.border, backgroundColor: colors.background }]} />
 

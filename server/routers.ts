@@ -102,6 +102,7 @@ export const appRouter = router({
     create: publicProcedure.input(z.object({
       orderId: z.string().min(8).max(40),
       buyerName: z.string().min(2).max(255),
+      phone: z.string().regex(/^\d{10,11}$/, "Informe o telefone completo com DDD."),
       church: z.string().min(2).max(255),
       lines: z.array(z.object({ color: z.string().min(1).max(30), group: z.string().min(1).max(40), size: z.string().min(1).max(80), height: z.string().max(30), width: z.string().max(30), quantity: z.number().int().positive().max(999) })).min(1).max(100),
       totalCents: z.number().int().positive().max(10_000_000),

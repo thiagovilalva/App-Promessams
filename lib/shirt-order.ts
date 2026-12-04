@@ -7,6 +7,14 @@ export type ShirtSizeGroup = "Infantil" | "Baby look" | "Camiseta";
 export type ShirtSizeOption = { group: ShirtSizeGroup; size: string; height: number; width: number };
 export type ShirtOrderLineInput = { color: ShirtColor; group: ShirtSizeGroup; size: string; height: string; width: string; quantity: number };
 
+export function normalizeBrazilPhone(value: string) {
+  return value.replace(/\D/g, "").slice(0, 11);
+}
+
+export function isValidBrazilPhone(value: string) {
+  return /^\d{10,11}$/.test(normalizeBrazilPhone(value));
+}
+
 export function buildShirtOrderLine(line: { color: ShirtColor; size: ShirtSizeOption; quantity: number }): ShirtOrderLineInput {
   return { color: line.color, group: line.size.group, size: line.size.size, height: String(line.size.height), width: String(line.size.width), quantity: line.quantity };
 }
@@ -35,6 +43,6 @@ export function pixPayload(amount: number, orderId: string) {
   return `${body}6304${crc16(`${body}6304`)}`;
 }
 
-export function buildShirtReceiptMessage(orderId: string, name: string, church: string, total: number) {
-  return [`Olá, estou te enviado o comprovante do pedido da camiseta dos 95 anos.`, `Pedido: ${orderId}`, `Nome: ${name}`, `Igreja: ${church}`, `Total: R$ ${total.toFixed(2).replace(".", ",")}`].join("\n");
+export function buildShirtReceiptMessage(orderId: string, name: string, phone: string, church: string, total: number) {
+  return [`Olá, estou te enviado o comprovante do pedido da camiseta dos 95 anos.`, `Pedido: ${orderId}`, `Nome: ${name}`, `Telefone: ${phone}`, `Igreja: ${church}`, `Total: R$ ${total.toFixed(2).replace(".", ",")}`].join("\n");
 }

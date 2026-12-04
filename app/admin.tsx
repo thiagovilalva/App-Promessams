@@ -93,19 +93,19 @@ export default function AdminScreen() {
     const serverOrders = (shirtOrdersQuery.data ?? []).flatMap((order) => {
       try {
         const parsedLines = JSON.parse(order.lines) as Array<{ color: string; group: string; size: string; height: string; width: string; quantity: number }>;
-        return [{ orderId: order.orderId, createdAt: String(order.createdAt), name: order.buyerName, church: order.church, total: order.totalCents / 100, lines: parsedLines.map((line) => ({ ...line, size: { group: line.group, size: line.size, height: Number(line.height), width: Number(line.width) } })) }];
+        return [{ orderId: order.orderId, createdAt: String(order.createdAt), name: order.buyerName, phone: order.phone, church: order.church, total: order.totalCents / 100, lines: parsedLines.map((line) => ({ ...line, size: { group: line.group, size: line.size, height: Number(line.height), width: Number(line.width) } })) }];
       } catch {
         return [];
       }
     });
-    const localOrders = JSON.parse(window.localStorage.getItem("promessams-shirt-orders") || "[]") as Array<{ orderId: string; createdAt: string; name: string; church: string; total: number; lines: Array<{ color: string; size: { group: string; size: string; height: number; width: number }; quantity: number }> }>;
+    const localOrders = JSON.parse(window.localStorage.getItem("promessams-shirt-orders") || "[]") as Array<{ orderId: string; createdAt: string; name: string; phone?: string; church: string; total: number; lines: Array<{ color: string; size: { group: string; size: string; height: number; width: number }; quantity: number }> }>;
     const orders = serverOrders.length > 0 ? serverOrders : localOrders;
     if (orders.length === 0) {
       window.alert("Ainda não há pedidos registrados.");
       return;
     }
-    const rows = [["Pedido", "Data", "Comprador", "Igreja", "Cor", "Grupo", "Tamanho", "Altura cm", "Largura cm", "Quantidade", "Valor total"]];
-    orders.forEach((order) => order.lines.forEach((line) => rows.push([order.orderId, new Date(order.createdAt).toLocaleString("pt-BR"), order.name, order.church, line.color, line.size.group, line.size.size, String(line.size.height), String(line.size.width), String(line.quantity), `R$ ${order.total.toFixed(2).replace(".", ",")}`])));
+    const rows = [["Pedido", "Data", "Comprador", "Telefone", "Igreja/IAP", "Cor", "Grupo", "Tamanho", "Altura cm", "Largura cm", "Quantidade", "Valor total"]];
+    orders.forEach((order) => order.lines.forEach((line) => rows.push([order.orderId, new Date(order.createdAt).toLocaleString("pt-BR"), order.name, order.phone ?? "", order.church, line.color, line.size.group, line.size.size, String(line.size.height), String(line.size.width), String(line.quantity), `R$ ${order.total.toFixed(2).replace(".", ",")}`])));
     const csv = rows.map((row) => row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(";")).join("\n");
     const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);

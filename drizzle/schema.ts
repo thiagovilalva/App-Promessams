@@ -70,6 +70,7 @@ export const shirtOrders = mysqlTable("shirt_orders", {
   id: int("id").autoincrement().primaryKey(),
   orderId: varchar("orderId", { length: 40 }).notNull().unique(),
   buyerName: varchar("buyerName", { length: 255 }).notNull(),
+  phone: varchar("phone", { length: 20 }).notNull(),
   church: varchar("church", { length: 255 }).notNull(),
   lines: text("lines").notNull(),
   totalCents: int("totalCents").notNull(),
